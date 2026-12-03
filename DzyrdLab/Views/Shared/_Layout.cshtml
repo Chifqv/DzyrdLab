@@ -1,5 +1,8 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var userName = Context.Session.GetString("UserName");
+}
+<!DOCTYPE html>
+<html lang="ru">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,9 +12,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,300..700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true" />
-    @* <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /> *@
-    @* <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" /> *@
-    @* <link rel="stylesheet" href="~/DzyrdLab.styles.css" asp-append-version="true" /> *@
 </head>
 <body>
     <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -38,6 +38,8 @@
         <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></symbol>
         <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></symbol>
         <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4" /></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" /><circle cx="12" cy="10" r="2.4" /></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5" /><path d="m14 8 4 4-4 4" /><path d="M18 12H9" /></symbol>
     </svg>
 
     <header class="site-header" id="site-header">
@@ -58,7 +60,14 @@
                 <a href="/#authors">Авторы</a>
                 <a href="/#about">О проекте</a>
                 <div class="nav-extra">
-                    <a asp-controller="Home" asp-action="Login">Войти</a>
+                    @if (!string.IsNullOrEmpty(userName))
+                    {
+                        <a asp-controller="Home" asp-action="Profile">@userName</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Home" asp-action="Login">Войти</a>
+                    }
                     <a class="btn btn-primary" href="#" data-demo="Публикация материала появится в следующей версии.">Опубликовать материал</a>
                 </div>
             </nav>
@@ -67,7 +76,16 @@
                 <button class="icon-btn" type="button" id="header-search" aria-label="Перейти к поиску">
                     <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
                 </button>
-                <a class="btn btn-ghost header-login" asp-controller="Home" asp-action="Login">Войти</a>
+
+                @if (!string.IsNullOrEmpty(userName))
+                {
+                    <a class="btn btn-ghost header-login" asp-controller="Home" asp-action="Profile">@userName</a>
+                }
+                else
+                {
+                    <a class="btn btn-ghost header-login" asp-controller="Home" asp-action="Login">Войти</a>
+                }
+
                 <a class="btn btn-primary header-publish" href="#" data-demo="Публикация материала появится в следующей версии.">
                     <span>Опубликовать</span>
                     <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
