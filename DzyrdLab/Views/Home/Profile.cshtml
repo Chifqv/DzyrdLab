@@ -1,0 +1,186 @@
+﻿@model DzyrdLab.Models.UserAccount
+@{
+    ViewData["Title"] = "Личный кабинет";
+}
+
+<main id="main" class="profile-main">
+    <div class="shell" id="profile-page">
+        <section class="profile-hero" aria-labelledby="profile-name">
+            <div class="profile-topline">
+                <nav class="breadcrumb breadcrumb--light" aria-label="Хлебные крошки">
+                    <a asp-controller="Home" asp-action="Index">Главная</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <a asp-controller="Home" asp-action="Catalog">Каталог</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span aria-current="page">Личный кабинет</span>
+                </nav>
+            </div>
+
+            <div class="profile-identity">
+                <span class="profile-avatar" aria-hidden="true">@(Model.Name.Length >= 2 ? Model.Name[..2].ToUpper() : "ПЛ")</span>
+                <div>
+                    <h1 class="profile-name" id="profile-name">@Model.Name</h1>
+                    <p class="profile-role">@Model.Role @(!string.IsNullOrWhiteSpace(Model.About) ? $"· {Model.About}" : "")</p>
+                    <div class="profile-meta">
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg> <span>Владикавказ</span></span>
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg> <span>@Model.Email</span></span>
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg> на портале с <span>2026</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-hero-bottom">
+                <dl class="profile-stats">
+                    <div class="profile-stat"><dd>0</dd><dt>материалов</dt></div>
+                    <div class="profile-stat"><dd>0</dd><dt>скачиваний</dt></div>
+                    <div class="profile-stat"><dd>5.0</dd><dt>рейтинг</dt></div>
+                    <div class="profile-stat"><dd data-profile-stat="saved">0</dd><dt>сохранено</dt></div>
+                </dl>
+                <div class="profile-actions">
+                    <button class="btn btn-cream" type="button" data-demo="Загрузка файлов появится на следующем этапе.">
+                        <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
+                        Загрузить материал
+                    </button>
+                    <button class="btn btn-outline-light" type="button" onclick="document.getElementById('edit-profile-dialog').showModal()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-pencil" /></svg>
+                        Редактировать профиль
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div class="profile-layout">
+            <nav class="profile-nav" aria-label="Разделы личного кабинета">
+                <button class="is-active" type="button" data-profile-tab="uploads" aria-pressed="true" aria-controls="panel-uploads">
+                    <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
+                    Мои материалы
+                    <span class="nav-count">0</span>
+                </button>
+                <button type="button" data-profile-tab="saved" aria-pressed="false" aria-controls="panel-saved">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
+                    Сохранённое
+                    <span class="nav-count" data-profile-count="saved">0</span>
+                </button>
+                <button type="button" data-profile-tab="reviews" aria-pressed="false" aria-controls="panel-reviews">
+                    <svg class="icon" aria-hidden="true"><use href="#i-star" /></svg>
+                    Мои рецензии
+                    <span class="nav-count">0</span>
+                </button>
+                <div class="profile-nav-sep" aria-hidden="true"></div>
+                <a class="profile-logout" asp-controller="Home" asp-action="Logout" style="text-decoration:none; display:flex; align-items:center; gap:0.6rem; padding:0.75rem 1rem;">
+                    <svg class="icon" aria-hidden="true"><use href="#i-logout" /></svg>
+                    Выйти
+                </a>
+            </nav>
+
+            <div>
+                <section class="profile-panel" id="panel-uploads" data-profile-panel="uploads" aria-labelledby="panel-uploads-title">
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panel-uploads-title">Мои материалы</h2>
+                            <p>Последние загрузки и их статус в библиотеке.</p>
+                        </div>
+                        <a class="link-arrow" asp-controller="Home" asp-action="Catalog">В каталог <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+                    </div>
+
+                    <div class="empty-panel" id="uploads-empty">
+                        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
+                        <h3>Здесь появятся ваши материалы</h3>
+                        <p>Загрузите первый конспект, рабочий лист или игру — рецензент подскажет, как сделать материал сильнее.</p>
+                        <button class="btn btn-primary" type="button" data-demo="Загрузка файлов появится на следующем этапе.">Загрузить материал</button>
+                    </div>
+                </section>
+
+                <section class="profile-panel" id="panel-saved" data-profile-panel="saved" aria-labelledby="panel-saved-title" hidden>
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panel-saved-title">Сохранённое</h2>
+                            <p>Материалы, к которым вы хотите вернуться.</p>
+                        </div>
+                        <button class="btn btn-ghost" id="saved-clear" type="button">Очистить</button>
+                    </div>
+                    <div class="materials saved-grid" id="saved-grid"></div>
+                    <div class="empty-panel" id="saved-empty" hidden>
+                        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg></span>
+                        <h3>Пока ничего не сохранено</h3>
+                        <p>Нажимайте на закладку у материала в каталоге — он появится здесь и будет ждать своего урока.</p>
+                        <a class="btn btn-primary" asp-controller="Home" asp-action="Catalog">Перейти в каталог</a>
+                    </div>
+                </section>
+
+                <section class="profile-panel" id="panel-reviews" data-profile-panel="reviews" aria-labelledby="panel-reviews-title" hidden>
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panel-reviews-title">Мои рецензии</h2>
+                            <p>Отзывы, которые вы оставили коллегам.</p>
+                        </div>
+                    </div>
+                    <div class="empty-panel" id="reviews-empty">
+                        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg></span>
+                        <h3>Рецензий пока нет</h3>
+                        <p>Прочитайте материал коллеги и поделитесь опытом — хороший отзыв экономит время всем.</p>
+                        <a class="btn btn-primary" asp-controller="Home" asp-action="Catalog">Найти материал</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title">
+    <div class="dialog-head">
+        <div>
+            <p class="dialog-kicker">Профиль автора</p>
+            <h2 id="edit-profile-title">Редактировать профиль</h2>
+        </div>
+        <button class="dialog-close" type="button" onclick="document.getElementById('edit-profile-dialog').close()" aria-label="Закрыть">×</button>
+    </div>
+    <div class="dialog-body">
+        <form asp-controller="Home" asp-action="UpdateProfile" method="post">
+            <div class="field">
+                <div class="field-label"><label for="edit-name">Имя и фамилия</label></div>
+                <div class="field-input">
+                    <input id="edit-name" type="text" name="name" value="@Model.Name" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label"><label for="edit-email">Электронная почта</label></div>
+                <div class="field-input">
+                    <input id="edit-email" type="email" name="email" value="@Model.Email" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label"><label for="edit-role">Кто вы</label></div>
+                <div class="field-input">
+                    <select id="edit-role" name="role">
+                        <option value="Учитель осетинского языка" selected="@(Model.Role == "Учитель осетинского языка")">Учитель осетинского языка</option>
+                        <option value="Учитель начальных классов" selected="@(Model.Role == "Учитель начальных классов")">Учитель начальных классов</option>
+                        <option value="Воспитатель детского сада" selected="@(Model.Role == "Воспитатель детского сада")">Воспитатель детского сада</option>
+                        <option value="Методист / рецензент" selected="@(Model.Role == "Методист / рецензент")">Методист / рецензент</option>
+                        <option value="Родитель" selected="@(Model.Role == "Родитель")">Родитель</option>
+                        <option value="Студент" selected="@(Model.Role == "Студент")">Студент</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label"><label for="edit-about">О себе</label></div>
+                <div class="field-input">
+                    <textarea id="edit-about" name="about" rows="3" placeholder="Школа, опыт, любимые темы…">@Model.About</textarea>
+                </div>
+            </div>
+
+            <div class="dialog-actions">
+                <button class="btn btn-outline" type="button" onclick="document.getElementById('edit-profile-dialog').close()">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/materials.js" asp-append-version="true"></script>
+    <script src="~/js/pages.js" asp-append-version="true"></script>
+}

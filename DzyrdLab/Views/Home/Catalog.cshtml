@@ -1,297 +1,183 @@
 ﻿@{
-    ViewData["Title"] = "Каталог материалов";
+    ViewData["Title"] = "Личный кабинет";
 }
 
-<section class="catalog-hero" id="top">
-    <div class="shell catalog-hero-grid">
-        <div>
-            <nav class="breadcrumb" aria-label="Хлебные крошки">
-                <a asp-controller="Home" asp-action="Index">Главная</a>
-                <span class="breadcrumb-sep" aria-hidden="true">/</span>
-                <span aria-current="page">Каталог</span>
+<main id="main" class="profile-main">
+    <div class="shell" id="profile-page">
+        <section class="profile-hero" aria-labelledby="profile-name">
+            <div class="profile-topline">
+                <nav class="breadcrumb breadcrumb--light" aria-label="Хлебные крошки">
+                    <a asp-controller="Home" asp-action="Index">Главная</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <a asp-controller="Home" asp-action="Catalog">Каталог</a>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <span aria-current="page">Личный кабинет</span>
+                </nav>
+            </div>
+
+            <div class="profile-identity">
+                <span class="profile-avatar" aria-hidden="true">@Model.Initials</span>
+                <div>
+                    <h1 class="profile-name" id="profile-name">@Model.Name</h1>
+                    <p class="profile-role">@Model.RoleDisplayName @(!string.IsNullOrWhiteSpace(Model.About) ? $"· {Model.About}" : "")</p>
+                    <div class="profile-meta">
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg> <span>@Model.Location</span></span>
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg> <span>@Model.Email</span></span>
+                        <span><svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg> на портале с <span>@Model.SinceYear</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-hero-bottom">
+                <dl class="profile-stats">
+                    <div class="profile-stat"><dd>0</dd><dt>материалов</dt></div>
+                    <div class="profile-stat"><dd>0</dd><dt>скачиваний</dt></div>
+                    <div class="profile-stat"><dd>5.0</dd><dt>рейтинг</dt></div>
+                    <div class="profile-stat"><dd data-profile-stat="saved">0</dd><dt>сохранено</dt></div>
+                </dl>
+                <div class="profile-actions">
+                    <button class="btn btn-cream" type="button" data-demo="Загрузка файлов появится на следующем этапе.">
+                        <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
+                        Загрузить материал
+                    </button>
+                    <button class="btn btn-outline-light" type="button" onclick="document.getElementById('edit-profile-dialog').showModal()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-pencil" /></svg>
+                        Редактировать профиль
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div class="profile-layout">
+            <nav class="profile-nav" aria-label="Разделы личного кабинета">
+                <button class="is-active" type="button" data-profile-tab="uploads" aria-pressed="true" aria-controls="panel-uploads">
+                    <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
+                    Мои материалы
+                    <span class="nav-count">0</span>
+                </button>
+                <button type="button" data-profile-tab="saved" aria-pressed="false" aria-controls="panel-saved">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
+                    Сохранённое
+                    <span class="nav-count" data-profile-count="saved">0</span>
+                </button>
+                <button type="button" data-profile-tab="reviews" aria-pressed="false" aria-controls="panel-reviews">
+                    <svg class="icon" aria-hidden="true"><use href="#i-star" /></svg>
+                    Мои рецензии
+                    <span class="nav-count">0</span>
+                </button>
+                <div class="profile-nav-sep" aria-hidden="true"></div>
+                <a class="profile-logout" asp-controller="Home" asp-action="Logout" style="text-decoration:none; display:flex; align-items:center; gap:0.6rem; padding:0.75rem 1rem;">
+                    <svg class="icon" aria-hidden="true"><use href="#i-logout" /></svg>
+                    Выйти
+                </a>
             </nav>
 
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Библиотека · <span lang="os">Ирон æвзаг</span></p>
-            <h1>Все материалы <span>библиотеки</span></h1>
-            <p class="catalog-hero-lead">Уроки, рабочие листы, презентации и игры от педагогов Осетии. Фильтруйте по классу, теме и типу — и сохраняйте нужное в личную подборку.</p>
-
-            <form class="search" id="catalog-search" role="search" novalidate>
-                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search" /></svg>
-                <label class="sr-only" for="catalog-search-input">Поиск по каталогу материалов</label>
-                <input id="catalog-search-input" name="q" type="search" placeholder="Тема, класс, автор или слово в материале…" autocomplete="off">
-                <button class="btn btn-search" type="submit">Найти</button>
-            </form>
-
-            <div class="catalog-quick" aria-label="Быстрый подбор материалов">
-                <span class="quick-label">Быстрый выбор:</span>
-                <button class="chip" type="button" data-quick="verified">Только проверенные</button>
-                <button class="chip" type="button" data-quick="grade" data-value="preschool">Дошкольникам</button>
-                <button class="chip" type="button" data-quick="type" data-value="worksheet">Рабочие листы</button>
-                <button class="chip" type="button" data-quick="query" data-value="Нартский эпос">Нартский эпос</button>
-            </div>
-        </div>
-
-        <aside class="catalog-index" aria-label="Разделы каталога">
-            <div class="catalog-index-head">
-                <h2>В библиотеке</h2>
-                <span>18 материалов</span>
-            </div>
-            <div class="catalog-index-list">
-                <button class="catalog-index-row is-active" type="button" data-index-type="all">
-                    <span class="index-dot" aria-hidden="true"></span>
-                    <span class="index-name">Все материалы</span>
-                    <span class="index-count">18</span>
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-                </button>
-                <button class="catalog-index-row" type="button" data-index-type="lesson">
-                    <span class="index-dot" aria-hidden="true"></span>
-                    <span class="index-name">Уроки и конспекты</span>
-                    <span class="index-count" data-count-type="lesson">5</span>
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-                </button>
-                <button class="catalog-index-row" type="button" data-index-type="worksheet">
-                    <span class="index-dot" aria-hidden="true"></span>
-                    <span class="index-name">Рабочие листы</span>
-                    <span class="index-count" data-count-type="worksheet">5</span>
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-                </button>
-                <button class="catalog-index-row" type="button" data-index-type="presentation">
-                    <span class="index-dot" aria-hidden="true"></span>
-                    <span class="index-name">Презентации</span>
-                    <span class="index-count" data-count-type="presentation">4</span>
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-                </button>
-                <button class="catalog-index-row" type="button" data-index-type="game">
-                    <span class="index-dot" aria-hidden="true"></span>
-                    <span class="index-name">Игры и викторины</span>
-                    <span class="index-count" data-count-type="game">4</span>
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-                </button>
-            </div>
-            <div class="catalog-index-foot">
-                <span><strong>6</strong> авторов</span>
-                <span>обновлено сегодня</span>
-            </div>
-        </aside>
-    </div>
-</section>
-
-<section class="catalog-section" id="materials">
-    <div class="shell catalog-layout">
-        <aside class="catalog-sidebar" id="catalog-filters" aria-label="Фильтры каталога">
-            <div class="filters-head">
-                <div>
-                    <p class="filters-kicker">Подбор</p>
-                    <h2>Фильтры</h2>
-                </div>
-                <div class="filters-head-actions">
-                    <button class="filters-reset" id="filters-reset" type="button">Сбросить</button>
-                    <button class="filters-close" type="button" aria-label="Закрыть фильтры">×</button>
-                </div>
-            </div>
-
-            <div class="filters-body">
-                <fieldset class="filter-group">
-                    <legend>Тип материала</legend>
-                    <div class="filter-list">
-                        <label class="check">
-                            <input type="checkbox" data-filter="type" value="lesson">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Уроки</span>
-                            <span class="check-count" data-count-type="lesson">5</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="type" value="worksheet">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Рабочие листы</span>
-                            <span class="check-count" data-count-type="worksheet">5</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="type" value="presentation">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Презентации</span>
-                            <span class="check-count" data-count-type="presentation">4</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="type" value="game">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Игры</span>
-                            <span class="check-count" data-count-type="game">4</span>
-                        </label>
+            <div>
+                <section class="profile-panel" id="panel-uploads" data-profile-panel="uploads" aria-labelledby="panel-uploads-title">
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panel-uploads-title">Мои материалы</h2>
+                            <p>Последние загрузки и их статус в библиотеке.</p>
+                        </div>
+                        <a class="link-arrow" asp-controller="Home" asp-action="Catalog">В каталог <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
                     </div>
-                </fieldset>
 
-                <fieldset class="filter-group">
-                    <legend>Класс</legend>
-                    <div class="filter-list">
-                        <label class="check">
-                            <input type="checkbox" data-filter="grade" value="preschool">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Дошкольникам</span>
-                            <span class="check-count" data-count-grade="preschool">4</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="grade" value="primary">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">1–4 классы</span>
-                            <span class="check-count" data-count-grade="primary">5</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="grade" value="middle">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">5–9 классы</span>
-                            <span class="check-count" data-count-grade="middle">6</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="grade" value="high">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">10–11 классы</span>
-                            <span class="check-count" data-count-grade="high">3</span>
-                        </label>
+                    <div class="empty-panel" id="uploads-empty">
+                        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
+                        <h3>Здесь появятся ваши материалы</h3>
+                        <p>Загрузите первый конспект, рабочий лист или игру — рецензент подскажет, как сделать материал сильнее.</p>
+                        <button class="btn btn-primary" type="button" data-demo="Загрузка файлов появится на следующем этапе.">Загрузить материал</button>
                     </div>
-                </fieldset>
+                </section>
 
-                <fieldset class="filter-group">
-                    <legend>Тема</legend>
-                    <div class="filter-list filter-scroll">
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Литература">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Литература</span>
-                            <span class="check-count" data-count-topic="Литература">4</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Лексика">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Лексика</span>
-                            <span class="check-count" data-count-topic="Лексика">2</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Грамматика">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Грамматика</span>
-                            <span class="check-count" data-count-topic="Грамматика">2</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Письмо">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Письмо</span>
-                            <span class="check-count" data-count-topic="Письмо">2</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Чтение">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Чтение</span>
-                            <span class="check-count" data-count-topic="Чтение">1</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Фонетика">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Фонетика</span>
-                            <span class="check-count" data-count-topic="Фонетика">1</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Фольклор">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Фольклор</span>
-                            <span class="check-count" data-count-topic="Фольклор">1</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Развитие речи">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Развитие речи</span>
-                            <span class="check-count" data-count-topic="Развитие речи">2</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Игры">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Игры</span>
-                            <span class="check-count" data-count-topic="Игры">1</span>
-                        </label>
-                        <label class="check">
-                            <input type="checkbox" data-filter="topic" value="Традиции">
-                            <span class="check-box"><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
-                            <span class="check-text">Традиции</span>
-                            <span class="check-count" data-count-topic="Традиции">2</span>
-                        </label>
+                <section class="profile-panel" id="panel-saved" data-profile-panel="saved" aria-labelledby="panel-saved-title" hidden>
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panel-saved-title">Сохранённое</h2>
+                            <p>Материалы, к которым вы хотите вернуться.</p>
+                        </div>
+                        <button class="btn btn-ghost" id="saved-clear" type="button">Очистить</button>
                     </div>
-                </fieldset>
+                    <div class="materials saved-grid" id="saved-grid"></div>
+                    <div class="empty-panel" id="saved-empty" hidden>
+                        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg></span>
+                        <h3>Пока ничего не сохранено</h3>
+                        <p>Нажимайте на закладку у материала в каталоге — он появится здесь и будет ждать своего урока.</p>
+                        <a class="btn btn-primary" asp-controller="Home" asp-action="Catalog">Перейти в каталог</a>
+                    </div>
+                </section>
 
-                <div class="filter-group">
-                    <label class="switch">
-                        <input type="checkbox" id="verified-filter">
-                        <span class="switch-text">Только проверенные</span>
-                        <span class="switch-track" aria-hidden="true"></span>
-                    </label>
-                    <label class="switch">
-                        <input type="checkbox" id="saved-filter">
-                        <span class="switch-text">Моя подборка</span>
-                        <span class="switch-track" aria-hidden="true"></span>
-                    </label>
-                </div>
-            </div>
-
-            <div class="filters-foot">
-                <button class="btn btn-primary" id="filters-apply" type="button">Показать материалы</button>
-            </div>
-        </aside>
-
-        <div class="catalog-main">
-            <div class="results-bar" id="results">
-                <div>
-                    <p class="results-count" id="results-count" role="status" aria-live="polite">Найдено <strong>18</strong> материалов</p>
-                    <p class="results-sub" id="results-sub">из 18 в библиотеке · страница 1 из 3</p>
-                </div>
-                <div class="results-tools">
-                    <button class="btn btn-outline filter-trigger" id="filter-trigger" type="button" aria-expanded="false" aria-controls="catalog-filters">
-                        <svg class="icon" aria-hidden="true"><use href="#i-filter" /></svg>
-                        Фильтры
-                        <span class="filter-badge" id="filter-badge" data-count="0">0</span>
-                    </button>
-                    <label class="sort-control">
-                        <span class="sr-only">Сортировка материалов</span>
-                        <select id="catalog-sort">
-                            <option value="popular">Сначала популярные</option>
-                            <option value="new">Сначала новые</option>
-                            <option value="rating">По рейтингу</option>
-                            <option value="title">По названию</option>
-                        </select>
-                    </label>
-                </div>
-            </div>
-
-            <div class="active-filters" id="active-filters" hidden></div>
-
-            <div class="materials catalog-grid" id="catalog-grid"></div>
-
-            <noscript>
-                <p class="catalog-empty">Для работы фильтров и каталога включите JavaScript в браузере.</p>
-            </noscript>
-
-            <div class="empty-state catalog-empty" id="catalog-empty" hidden>
-                <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></span>
-                <h3>Ничего не нашлось</h3>
-                <p>Попробуйте другую тему, класс или тип материала.</p>
-                <button class="btn btn-outline" type="button" id="catalog-empty-reset">Сбросить фильтры</button>
-            </div>
-
-            <nav class="pagination" id="catalog-pagination" aria-label="Страницы каталога" hidden></nav>
-
-            <div class="catalog-cta">
-                <div>
-                    <h2>Не нашли нужный материал?</h2>
-                    <p>Опубликуйте свою разработку — рецензент поможет с оформлением, а коллеги найдут её в каталоге.</p>
-                </div>
-                <a class="btn btn-cream" href="#" data-demo="Публикация материала появится в следующей версии прототипа.">
-                    Загрузить материал
-                    <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
-                </a>
+                <section class="profile-panel" id="panel-reviews" data-profile-panel="reviews" aria-labelledby="panel-reviews-title" hidden>
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panel-reviews-title">Мои рецензии</h2>
+                            <p>Отзывы, которые вы оставили коллегам.</p>
+                        </div>
+                    </div>
+                    <div class="empty-panel" id="reviews-empty">
+                        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-star" /></svg></span>
+                        <h3>Рецензий пока нет</h3>
+                        <p>Прочитайте материал коллеги и поделитесь опытом — хороший отзыв экономит время всем.</p>
+                        <a class="btn btn-primary" asp-controller="Home" asp-action="Catalog">Найти материал</a>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
+</main>
 
-    <div class="filter-backdrop" aria-hidden="true"></div>
-</section>
+<dialog class="dialog" id="edit-profile-dialog" aria-labelledby="edit-profile-title">
+    <div class="dialog-head">
+        <div>
+            <p class="dialog-kicker">Профиль автора</p>
+            <h2 id="edit-profile-title">Редактировать профиль</h2>
+        </div>
+        <button class="dialog-close" type="button" onclick="document.getElementById('edit-profile-dialog').close()" aria-label="Закрыть">×</button>
+    </div>
+    <div class="dialog-body">
+        <form asp-controller="Home" asp-action="UpdateProfile" method="post">
+            <div class="field">
+                <div class="field-label"><label for="edit-name">Имя и фамилия</label></div>
+                <div class="field-input">
+                    <input id="edit-name" type="text" name="name" value="@Model.Name" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label"><label for="edit-email">Электронная почта</label></div>
+                <div class="field-input">
+                    <input id="edit-email" type="email" name="email" value="@Model.Email" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label"><label for="edit-role">Кто вы</label></div>
+                <div class="field-input">
+                    <select id="edit-role" name="role">
+                        <option value="teacher" selected="@(Model?.Role == "teacher")">Учитель осетинского языка</option>
+                        <option value="primary" selected="@(Model?.Role == "primary")">Учитель начальных классов</option>
+                        <option value="educator" selected="@(Model?.Role == "educator")">Воспитатель детского сада</option>
+                        <option value="methodist" selected="@(Model?.Role == "methodist")">Методист / рецензент</option>
+                        <option value="parent" selected="@(Model?.Role == "parent")">Родитель</option>
+                        <option value="student" selected="@(Model?.Role == "student")">Студент</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <div class="field-label"><label for="edit-about">О себе</label></div>
+                <div class="field-input">
+                    <textarea id="edit-about" name="about" rows="3" placeholder="Школа, опыт, любимые темы…">@Model.About</textarea>
+                </div>
+            </div>
+
+            <div class="dialog-actions">
+                <button class="btn btn-outline" type="button" onclick="document.getElementById('edit-profile-dialog').close()">Отмена</button>
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</dialog>
 
 @section Scripts {
     <script src="~/js/materials.js" asp-append-version="true"></script>
