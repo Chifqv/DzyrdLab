@@ -1,5 +1,7 @@
 # DzyrdLab
 
+отчет: https://docs.google.com/document/d/1MImpSnQ4UTehEuUQnp0l1Qy97loz256u/edit?usp=drive_link&ouid=115488314253509766793&rtpof=true&sd=true
+
 > Методический портал для хранения пособий и материалов по осетинскому языке.
 
 Проект предназначен для **учителей**, **воспитателей** и **родителей** и даёт
