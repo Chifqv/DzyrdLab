@@ -160,5 +160,26 @@
     </div>
 
     @await RenderSectionAsync("Scripts", required: false)
+
+    <dialog class="dialog" id="post-info-dialog" aria-labelledby="post-info-title">
+        <div class="dialog-head">
+            <div>
+                <p class="dialog-kicker" id="post-info-topic"></p>
+                <h2 id="post-info-title"></h2>
+            </div>
+            <button class="dialog-close" type="button" onclick="document.getElementById('post-info-dialog').close()" aria-label="Закрыть">×</button>
+        </div>
+        <div class="dialog-body">
+            <div class="tags" id="post-info-tags"></div>
+            <p id="post-info-desc"></p>
+            <p><strong>Автор:</strong> <span id="post-info-author"></span></p>
+            <p><strong>Добавлен:</strong> <span id="post-info-added"></span></p>
+            <div class="dialog-actions">
+                <button class="btn btn-outline" type="button" onclick="document.getElementById('post-info-dialog').close()">Закрыть</button>
+                <a class="btn btn-primary" id="post-info-file" href="#" target="_blank" rel="noopener" hidden>Открыть файл</a>
+            </div>
+        </div>
+    </dialog>
+    <script src="~/js/post-modal.js" asp-append-version="true"></script>
 </body>
 </html>

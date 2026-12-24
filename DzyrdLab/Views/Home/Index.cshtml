@@ -1,6 +1,33 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
 }
+
+@using DzyrdLab.Models
+@inject DzyrdLab.Data.PostRepository Posts
+@{
+    ViewData["Title"] = "Home Page";
+    var jsonPosts = Posts.GetAll();
+    var gradeNames = new Dictionary<string, string>
+    {
+        ["preschool"] = "Дошкольникам",
+        ["primary"] = "1–4 классы",
+        ["middle"] = "5–9 классы",
+        ["high"] = "10–11 классы"
+    };
+    var typeNames = new Dictionary<string, string>
+    {
+        ["lesson"] = "Урок",
+        ["worksheet"] = "Рабочий лист",
+        ["presentation"] = "Презентация",
+        ["game"] = "Игра"
+    };
+    Func<string?, string> initialsOf = (name) =>
+    {
+        var parts = (name ?? "ДЛ").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? "ДЛ"
+            : string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    };
+}
     <main id="main">
         <section class="hero" id="top">
             <div class="shell hero-grid">
@@ -140,181 +167,52 @@
                     <p class="filter-note" id="filter-note" aria-live="polite" hidden></p>
                 </div>
 
-                <div class="materials" id="material-grid">
-                    <article class="material" data-cat="lesson" data-grade="middle" data-keywords="нартский эпос литература 8 класс герои смыслы конспект урок традиции фольклор" data-reveal>
+            <div class="materials" id="material-grid">
+                @foreach (var post in jsonPosts)
+                {
+                    var grade = gradeNames.ContainsKey(post.Grade) ? gradeNames[post.Grade] : "5–9 классы";
+                    var type = typeNames.ContainsKey(post.Type) ? typeNames[post.Type] : "Материал";
+                    var glyph = string.IsNullOrEmpty(post.Title) ? "Æ" : post.Title.Trim()[0].ToString().ToUpperInvariant();
+                    var url = string.IsNullOrEmpty(post.FileName) ? "#library" : "/Post/Download/" + post.Id;
+                    var keywords = $"{post.Title} {post.Description} {post.Topic} {grade} {type}".ToLowerInvariant();
+                    <article class="material" data-post-card
+                             data-id="@post.Id"
+                             data-title="@post.Title"
+                             data-desc="@post.Description"
+                             data-type="@type"
+                             data-grade-label="@grade"
+                             data-topic="@post.Topic"
+                             data-author="@(string.IsNullOrEmpty(post.AuthorName) ? "Автор DzyrdLab" : post.AuthorName)"
+                             data-added="@post.Added"
+                             data-url="@url"
+                             data-has-file="@(!string.IsNullOrEmpty(post.FileName)).ToString().ToLowerInvariant()"
+                             data-cat="@post.Type" data-grade="@post.Grade" data-keywords="@keywords" data-reveal>
                         <div class="material-top">
-                            <a class="cover cover--wine" href="#" data-demo="Страница материала появится в следующей версии прототипа.">
-                                <span class="cover-top"><span class="cover-type">Литература · 8 класс</span><span class="cover-num">01</span></span>
-                                <span class="cover-glyph">Æ</span>
-                                <span class="cover-title">Нартский эпос:<br>герои и смыслы</span>
+                            <a class="cover cover--paper" href="@url" data-open-post>
+                                <span class="cover-top"><span class="cover-type">@post.Topic · @grade</span></span>
+                                <span class="cover-glyph">@glyph</span>
+                                <span class="cover-title">@post.Title</span>
                                 <span class="sr-only">Открыть материал</span>
                             </a>
-                            <button class="save" type="button" aria-label="Сохранить материал «Нартский эпос»" aria-pressed="false" data-save>
-                                <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
-                            </button>
                         </div>
                         <div class="material-body">
-                            <div class="tags"><span class="tag tag--wine">Урок</span><span class="tag">8 класс</span></div>
-                            <h3><a href="#" data-demo="Страница материала появится в следующей версии прототипа.">Нартский эпос: герои и смыслы</a></h3>
-                            <p class="material-desc">Как говорить с подростками о героях нартов: конспект, вопросы для дискуссии и творческое задание.</p>
+                            <div class="tags">
+                                <span class="tag tag--wine">@type</span>
+                                <span class="tag">@grade</span>
+                            </div>
+                            <h3><a href="@url" data-open-post>@post.Title</a></h3>
+                            <p class="material-desc">@post.Description</p>
                             <div class="author-row">
-                                <span class="avatar avatar--wine">АД</span>
-                                <span class="author-name">Агунда Дзагоева<small>учитель осетинского языка</small></span>
+                                <span class="avatar avatar--wine">@initialsOf(post.AuthorName)</span>
+                                <span class="author-name">@(string.IsNullOrEmpty(post.AuthorName) ? "Автор DzyrdLab" : post.AuthorName)<small>педагог</small></span>
                             </div>
                             <div class="meta">
-                                <span class="rating"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-star" /></svg> 4.9 <i>(32)</i></span>
-                                <span class="meta-sep" aria-hidden="true"></span>
-                                <span>1 248 скачиваний</span>
-                                <span class="meta-right">24 стр.</span>
+                                <span class="meta-right">@post.Added</span>
                             </div>
                         </div>
                     </article>
-
-                    <article class="material" data-cat="worksheet" data-grade="primary" data-keywords="ӕ буква алфавит письмо чтение 2 класс рабочий лист рабочие листы письменность фонетика диагностика" data-reveal>
-                        <div class="material-top">
-                            <a class="cover cover--cream" href="#" data-demo="Страница материала появится в следующей версии прототипа.">
-                                <span class="cover-top"><span class="cover-type">Письмо · 2 класс</span><span class="cover-num">02</span></span>
-                                <span class="cover-glyph">Ӕ</span>
-                                <span class="cover-title">Ӕ, ӕ: учимся<br>читать и писать</span>
-                                <span class="sr-only">Открыть материал</span>
-                            </a>
-                            <button class="save" type="button" aria-label="Сохранить материал «Ӕ, ӕ: учимся читать и писать»" aria-pressed="false" data-save>
-                                <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
-                            </button>
-                        </div>
-                        <div class="material-body">
-                            <div class="tags"><span class="tag tag--wine">Рабочий лист</span><span class="tag">2 класс</span></div>
-                            <h3><a href="#" data-demo="Страница материала появится в следующей версии прототипа.">Ӕ, ӕ: учимся читать и писать</a></h3>
-                            <p class="material-desc">8 заданий на узнавание, письмо и чтение главной буквы осетинского алфавита.</p>
-                            <div class="author-row">
-                                <span class="avatar avatar--olive">ЗК</span>
-                                <span class="author-name">Зарина Кокаева<small>учитель начальных классов</small></span>
-                            </div>
-                            <div class="meta">
-                                <span class="rating"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-star" /></svg> 4.8 <i>(57)</i></span>
-                                <span class="meta-sep" aria-hidden="true"></span>
-                                <span>2 106 скачиваний</span>
-                                <span class="meta-right">6 стр.</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="material" data-cat="presentation" data-grade="middle" data-keywords="дзырд слово семья лексика 5 класс презентация карточки грамматика" data-reveal>
-                        <div class="material-top">
-                            <a class="cover cover--olive" href="#" data-demo="Страница материала появится в следующей версии прототипа.">
-                                <span class="cover-top"><span class="cover-type">Лексика · 5 класс</span><span class="cover-num">03</span></span>
-                                <span class="cover-glyph">Д</span>
-                                <span class="cover-title">Дзырд: тема<br>«Семья»</span>
-                                <span class="sr-only">Открыть материал</span>
-                            </a>
-                            <button class="save" type="button" aria-label="Сохранить материал «Дзырд: тема Семья»" aria-pressed="false" data-save>
-                                <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
-                            </button>
-                        </div>
-                        <div class="material-body">
-                            <div class="tags"><span class="tag tag--wine">Презентация</span><span class="tag">5 класс</span></div>
-                            <h3><a href="#" data-demo="Страница материала появится в следующей версии прототипа.">Дзырд: тема «Семья» в карточках</a></h3>
-                            <p class="material-desc">18 слайдов с лексикой, произношением и короткими диалогами для первого урока по теме.</p>
-                            <div class="author-row">
-                                <span class="avatar avatar--sand">ФП</span>
-                                <span class="author-name">Фатима Плиева<small>преподаватель, Владикавказ</small></span>
-                            </div>
-                            <div class="meta">
-                                <span class="rating"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-star" /></svg> 4.7 <i>(19)</i></span>
-                                <span class="meta-sep" aria-hidden="true"></span>
-                                <span>864 скачивания</span>
-                                <span class="meta-right">18 слайдов</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="material" data-cat="game" data-grade="preschool" data-keywords="кто я игра дошкольники малыши карточки устная речь игры традиции" data-reveal>
-                        <div class="material-top">
-                            <a class="cover cover--ink" href="#" data-demo="Страница материала появится в следующей версии прототипа.">
-                                <span class="cover-top"><span class="cover-type">Игра · дошкольникам</span><span class="cover-num">04</span></span>
-                                <span class="cover-glyph">?</span>
-                                <span class="cover-title">Кто я?<br>Игры для малышей</span>
-                                <span class="sr-only">Открыть материал</span>
-                            </a>
-                            <button class="save" type="button" aria-label="Сохранить материал «Кто я? Игры для малышей»" aria-pressed="false" data-save>
-                                <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
-                            </button>
-                        </div>
-                        <div class="material-body">
-                            <div class="tags"><span class="tag tag--wine">Игра</span><span class="tag">Дошкольникам</span></div>
-                            <h3><a href="#" data-demo="Страница материала появится в следующей версии прототипа.">Кто я? Игры на осетинском для малышей</a></h3>
-                            <p class="material-desc">12 карточек для подвижных занятий: учим названия животных и первые фразы без зубрёжки.</p>
-                            <div class="author-row">
-                                <span class="avatar avatar--wine">МБ</span>
-                                <span class="author-name">Мадина Бзарова<small>воспитатель детского сада</small></span>
-                            </div>
-                            <div class="meta">
-                                <span class="rating"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-star" /></svg> 5.0 <i>(41)</i></span>
-                                <span class="meta-sep" aria-hidden="true"></span>
-                                <span>1 530 скачиваний</span>
-                                <span class="meta-right">12 карточек</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="material" data-cat="lesson" data-grade="high" data-keywords="хетагуров поэзия перевод литература 10 11 класс конспект грамматика" data-reveal>
-                        <div class="material-top">
-                            <a class="cover cover--sand" href="#" data-demo="Страница материала появится в следующей версии прототипа.">
-                                <span class="cover-top"><span class="cover-type">Литература · 10–11</span><span class="cover-num">05</span></span>
-                                <span class="cover-glyph">Х</span>
-                                <span class="cover-title">Хетагуров:<br>поэзия и перевод</span>
-                                <span class="sr-only">Открыть материал</span>
-                            </a>
-                            <button class="save" type="button" aria-label="Сохранить материал «Хетагуров: поэзия и перевод»" aria-pressed="false" data-save>
-                                <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
-                            </button>
-                        </div>
-                        <div class="material-body">
-                            <div class="tags"><span class="tag tag--wine">Конспект</span><span class="tag">10–11 класс</span></div>
-                            <h3><a href="#" data-demo="Страница материала появится в следующей версии прототипа.">Хетагуров: поэзия и перевод</a></h3>
-                            <p class="material-desc">Сравнительный анализ стихотворений и задания на художественный перевод с осетинского.</p>
-                            <div class="author-row">
-                                <span class="avatar avatar--olive">АГ</span>
-                                <span class="author-name">Аслан Гаглоев<small>учитель литературы, школа № 27</small></span>
-                            </div>
-                            <div class="meta">
-                                <span class="rating"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-star" /></svg> 4.9 <i>(23)</i></span>
-                                <span class="meta-sep" aria-hidden="true"></span>
-                                <span>742 скачивания</span>
-                                <span class="meta-right">15 стр.</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="material" data-cat="worksheet" data-grade="primary" data-keywords="сказки осетии чтение обсуждение 3 4 класс рабочий лист рабочие листы традиции" data-reveal>
-                        <div class="material-top">
-                            <a class="cover cover--paper" href="#" data-demo="Страница материала появится в следующей версии прототипа.">
-                                <span class="cover-top"><span class="cover-type">Чтение · 3–4 класс</span><span class="cover-num">06</span></span>
-                                <span class="cover-glyph">С</span>
-                                <span class="cover-title">Сказки Осетии:<br>читаем и обсуждаем</span>
-                                <span class="sr-only">Открыть материал</span>
-                            </a>
-                            <button class="save" type="button" aria-label="Сохранить материал «Сказки Осетии»" aria-pressed="false" data-save>
-                                <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
-                            </button>
-                        </div>
-                        <div class="material-body">
-                            <div class="tags"><span class="tag tag--wine">Рабочий лист</span><span class="tag">3–4 класс</span></div>
-                            <h3><a href="#" data-demo="Страница материала появится в следующей версии прототипа.">Сказки Осетии: читаем и обсуждаем</a></h3>
-                            <p class="material-desc">Текст с заданиями до, во время и после чтения, словарик и вопросы для семейного обсуждения.</p>
-                            <div class="author-row">
-                                <span class="avatar avatar--sand">ИТ</span>
-                                <span class="author-name">Ирина Туаева<small>учитель начальных классов</small></span>
-                            </div>
-                            <div class="meta">
-                                <span class="rating"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-star" /></svg> 4.8 <i>(28)</i></span>
-                                <span class="meta-sep" aria-hidden="true"></span>
-                                <span>1 012 скачиваний</span>
-                                <span class="meta-right">8 стр.</span>
-                            </div>
-                        </div>
-                    </article>
-                </div>
+                }
+            </div>
 
                 <div class="empty-state" id="empty-state" hidden>
                     <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></span>
@@ -324,7 +222,7 @@
                 </div>
 
                 <div class="library-more">
-                    <a class="btn btn-outline btn-wide" href="\Home\Catalog">Смотреть все 2 480 материалов <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+                <a class="btn btn-outline btn-wide" href="\Home\Catalog">Смотреть все @jsonPosts.Count</dd> материалов <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
                 </div>
             </div>
         </section>
