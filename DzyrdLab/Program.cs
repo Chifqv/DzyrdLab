@@ -1,8 +1,11 @@
+using DzyrdLab.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
+builder.Services.AddSingleton<PostRepository>();
 
 var app = builder.Build();
 
